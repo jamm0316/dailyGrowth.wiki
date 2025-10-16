@@ -30,7 +30,7 @@
 <br>
 <br>
 
-## 증상
+## 2. 증상
 - 증상: 첫 방문 사용자가 로그인 버튼 클릭 후 /dashboard 페이지로 넘어가지 않고 다시 /login 페이지로 넘어가는 현상 발생
 - 관찰
   - 회원가입이 제대로 되지 않아 Cookie가 생성되지 않았는지 확인.
@@ -48,4 +48,35 @@
   /auth/me 헤더 | OK (쿠키 첨부됨)
   서버 | User 조회 실패(존재하지 않음)
   브라우저 | 401 → 로그인 화면으로 리다이렉트
+
+## 3. 재현 시나리오 & 가설
+### 3-1) 시나리오 (요약)
+1. 브라우저가 /callback 리다이렉트를 받고 프론트 앱 로드
+2. 프론트가 즉시 /auth/me 호출
+3. 동시에 백엔드는 /callback 트랜잭션 커밋 이전 상태
+4. auth/me가 먼저 DB에 도착 → 사용자 미존재 → 401 발생
+
+### 3-2) 가설
+- Spring의 @Transactional은 메서드 종료 시점에 커밋
+- sendRedirect()는 커밋 보장 지점이 아님 → 프론트가 먼저 움직일 창(window) 존재.
+- 기존 흐름 시퀀스
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant F as Frontend (React)
+  participant S as Backend (Spring)
+  participant DB as DB
+
+  rect rgb(245,245,245)
+    S->>DB: BEGIN tx (INSERT user)
+  end
+  S-->>B: 302 Redirect + Set-Cookie
+  B->>F: Load /oauth/callback
+  F->>S: GET /auth/me (cookie attached)
+  Note over S,DB: 아직 COMMIT 전
+  S->>DB: SELECT user by id
+  DB-->>S: Not found
+  S-->>F: 401 Unauthorized
+  S->>DB: COMMIT (뒤늦게)
+```
 
