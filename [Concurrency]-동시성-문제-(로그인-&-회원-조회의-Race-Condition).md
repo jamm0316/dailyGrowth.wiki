@@ -88,6 +88,8 @@ sequenceDiagram
 - 트랜잭션 커밋 타이밍: @Transactional 메서드는 정상 종료 후 커밋
 - /callback 내부에서 sendRedirect() 호출 시점은 아직 커밋 확정 전
 - 따라서 프론트의 최초 /auth/me 호출이 더 먼저 서버에 도달하면 401
+<br>
+<br>
 
 ## 5. 해결안
 - Mode 1(면제 모드): 로그인 직후 한 번만, `sessionStorage.jsutLoggedIn === true`면 `auth/me`를 건너뛰고 성공처리 → 즉시 플래그 삭제
