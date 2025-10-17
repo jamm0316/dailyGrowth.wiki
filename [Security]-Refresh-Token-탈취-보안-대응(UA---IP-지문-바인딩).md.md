@@ -6,6 +6,7 @@
 > 혼합 콘텐츠/SSL Strpping/잘못된 쿠키 옵션도 위험 요소.
 <br>
 <br>
+
 ## 2. 문제 파악
 ### 2-1. 기존 인증 구조
 - Stateless + Stateful 혼합
@@ -34,7 +35,7 @@
 ### 3-2. 지문 설계
 - uaHash: User-Agent를 toLowerCase → SHA-256 → Base64URL(무패딩)
 - ipPrefix:
-  - IPv4: 앞에서 3 옷탯 (/24, 예: 211.123.45)
+  - IPv4: 앞에서 3 옥탯 (/24, 예: 211.123.45)
   - IPv6: 앞 2블록(/64 예: 예: 2001:0db8:85a3:0000)
   - 이유: 
     - IPv4에서 2옥텟(/16)은 너무 넓어서 동일 ISP의 수만 명이 포함될 수 있음.
@@ -43,6 +44,12 @@
 
 ### 3-3. 저장 키 구조(Redis)
 ```bash
+rt:<userId>:<deviceId>
+  - refreshUuid: 76cd0752-...
+  - uaHash: VmG4B8LNE_UI...
+  - ipPrefix: 211.123
+  - createdAt: 1754900882760
+  - lastSeen: 1754900882760
 ```
 
 ### 3-4. 재발급 로직(요지)
@@ -106,7 +113,7 @@ MITM이 RT만 훔쳐도 사용 가능 | UA 스푸핑 + IP 위장까지 필요 �
 항목 | 결정/규칙
 -- | --
 uaHash | lowercase → SHA-256 → Base64URL(no padding)
-ipPrefix | IPv4 앞 2~3 옥텟 / IPv6 앞 2블록
+ipPrefix | IPv4 앞 3 옥텟 / IPv6 앞 2블록
 deviceId | uaHash:ipPrefix
 키 구조 | rt:<userId>:<deviceId>
 IP 추출 | XFF(첫 IP) → X-Real-IP → CF-Connecting-IP → remoteAddr() (신뢰 프록시 필수)
